@@ -1,0 +1,67 @@
+
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const pool = require('./config/database');
+const authRoutes = require('./routes/authRoutes');
+
+const app = express();
+
+// Middlewares generales
+app.use(cors());
+app.use(express.json());
+
+// Ruta principal
+app.get('/', (req, res) => {
+    res.json({
+        proyecto: 'Alimenta Perú',
+        mensaje: 'API de donación y distribución de alimentos',
+        estado: 'Servidor funcionando'
+    });
+});
+
+// Verificar servidor y base de datos
+app.get('/api/health', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+
+        res.json({
+            servidor: 'Conectado',
+            base_datos: 'Conectada'
+        });
+
+    } catch (error) {
+        console.error('Error de conexión:', error.message);
+
+        res.status(500).json({
+            mensaje: 'Error al conectar con MySQL'
+        });
+    }
+});
+
+// Rutas de autenticación
+app.use('/api/auth', authRoutes);
+
+// Ruta para direcciones inexistentes
+app.use((req, res) => {
+    res.status(404).json({
+        mensaje: 'Ruta no encontrada'
+    });
+});
+
+// Iniciar servidor
+const PORT = process.env.PORT || 3000;
+
+if (!process.env.JWT_SECRET) {
+    console.error('Falta configurar JWT_SECRET en el archivo .env');
+    process.exit(1);
+}
+
+app.listen(PORT, () => {
+    console.log('=================================');
+    console.log('       ALIMENTA PERÚ API');
+    console.log('=================================');
+    console.log(`Servidor: http://localhost:${PORT}`);
+    console.log('Estado: En ejecución');
+});
