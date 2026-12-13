@@ -10,6 +10,9 @@ const usuariosRoutes = require('./routes/usuariosRoutes');
 const donanteRoutes = require('./routes/donanteRoutes');
 const organizacionRoutes = require('./routes/organizacionRoutes');
 const alimentoRoutes = require('./routes/alimentoRoutes');
+const solicitudRoutes = require('./routes/solicitudRoutes');
+const entregaRoutes = require('./routes/entregaRoutes');
+const reporteRoutes = require('./routes/reporteRoutes');
 
 const app = express();
 
@@ -59,6 +62,11 @@ app.use('/api/organizaciones', organizacionRoutes);
 // Rutas de alimentos
 app.use('/api/alimentos', alimentoRoutes);
 
+app.use('/api/solicitudes', solicitudRoutes);
+
+app.use('/api/entregas', entregaRoutes);
+
+app.use('/api/reportes', reporteRoutes);
 // Ruta no encontrada
 app.use((req, res) => {
     res.status(404).json({
