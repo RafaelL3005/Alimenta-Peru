@@ -7,9 +7,11 @@ const pool = require('./config/database');
 
 const authRoutes = require('./routes/authRoutes');
 const usuariosRoutes = require('./routes/usuariosRoutes');
+const donanteRoutes = require('./routes/donanteRoutes');
 
 const app = express();
 
+// Middlewares generales
 app.use(cors());
 app.use(express.json());
 
@@ -45,6 +47,9 @@ app.use('/api/auth', authRoutes);
 
 // Rutas de usuarios
 app.use('/api/usuarios', usuariosRoutes);
+
+// Rutas de donantes
+app.use('/api/donantes', donanteRoutes);
 
 // Ruta no encontrada
 app.use((req, res) => {
