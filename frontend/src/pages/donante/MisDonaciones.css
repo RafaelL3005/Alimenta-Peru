@@ -1,0 +1,349 @@
+
+.mis-donaciones-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.mis-donaciones-header h2 {
+    color: #245b45;
+    margin: 0 0 7px;
+}
+
+.mis-donaciones-header p {
+    color: #777;
+    margin: 0;
+}
+
+.btn-actualizar-donaciones {
+    background: #245b45;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.btn-actualizar-donaciones:hover {
+    background: #39785d;
+}
+
+.btn-actualizar-donaciones:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.mis-donaciones-resumen {
+    background: white;
+    border: 1px solid #e9e5de;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 220px;
+    margin-bottom: 25px;
+}
+
+.mis-donaciones-resumen strong {
+    font-size: 30px;
+    color: #245b45;
+}
+
+.mis-donaciones-resumen span {
+    color: #777;
+    font-size: 14px;
+}
+
+.mis-donaciones-tabla-contenedor {
+    background: white;
+    border: 1px solid #e9e5de;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.mis-donaciones-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.mis-donaciones-tabla th,
+.mis-donaciones-tabla td {
+    padding: 15px;
+    border-bottom: 1px solid #eeeeee;
+    font-size: 14px;
+}
+
+.mis-donaciones-tabla th {
+    color: #555;
+    background: #f8f6f2;
+}
+
+.mis-donaciones-tabla td strong,
+.mis-donaciones-tabla td small {
+    display: block;
+}
+
+.mis-donaciones-tabla td small {
+    color: #888;
+    margin-top: 5px;
+}
+
+.mis-donaciones-estado {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #eeeeee;
+}
+
+.mis-donaciones-estado.disponible {
+    background: #e1f3e7;
+    color: #216b43;
+}
+
+.mis-donaciones-estado.reservado {
+    background: #fff2d2;
+    color: #8a6418;
+}
+
+.mis-donaciones-estado.entregado {
+    background: #e1efff;
+    color: #245b8a;
+}
+
+.mis-donaciones-estado.vencido {
+    background: #ffe5e5;
+    color: #a83232;
+}
+
+.mis-donaciones-vacio,
+.mis-donaciones-mensaje {
+    padding: 35px;
+    text-align: center;
+    background: white;
+    border-radius: 10px;
+    color: #777;
+}
+
+.mis-donaciones-vacio h3 {
+    color: #245b45;
+}
+
+.mis-donaciones-error {
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #ffe5e5;
+    color: #a83232;
+    border-radius: 8px;
+}
+
+.mis-donaciones-exito {
+    padding: 13px;
+    margin-bottom: 18px;
+    color: #216b43;
+    background: #e1f3e7;
+    border-radius: 8px;
+}
+
+/* Acciones de la tabla */
+.donacion-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.btn-ver-donacion {
+    padding: 8px 12px;
+    color: #245b45;
+    background: #e1f3e7;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-ver-donacion:hover {
+    background: #cce8d6;
+}
+
+.btn-editar-donacion {
+    padding: 8px 13px;
+    color: white;
+    background: #245b45;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-editar-donacion:hover {
+    background: #39785d;
+}
+
+/* Ventanas modales */
+.donacion-modal-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.donacion-modal {
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.donacion-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.donacion-modal-header h3 {
+    color: #245b45;
+    margin: 0;
+}
+
+.btn-cerrar-modal {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+    color: #777;
+}
+
+.donacion-modal-ayuda {
+    color: #777;
+    font-size: 13px;
+    margin: 12px 0 22px;
+}
+
+/* Formulario de edición */
+.donacion-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-grupo label {
+    color: #444;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-grupo input,
+.form-grupo select,
+.form-grupo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #dcdcdc;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+}
+
+.form-grupo input:focus,
+.form-grupo select:focus,
+.form-grupo textarea:focus {
+    border-color: #39785d;
+}
+
+.donacion-modal-completo {
+    grid-column: 1 / -1;
+}
+
+.donacion-modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.btn-cancelar-edicion,
+.btn-guardar-edicion {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.btn-cancelar-edicion {
+    background: #eeeeee;
+    color: #444;
+}
+
+.btn-guardar-edicion {
+    background: #245b45;
+    color: white;
+}
+
+.btn-guardar-edicion:disabled,
+.btn-cancelar-edicion:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Detalle de la donación */
+.detalle-donacion-contenido {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.detalle-donacion-contenido label {
+    color: #888;
+    font-size: 13px;
+}
+
+.detalle-donacion-contenido p {
+    color: #333;
+    font-weight: 600;
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+}
+
+.detalle-donacion-completo {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+    .mis-donaciones-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .donacion-modal-grid,
+    .detalle-donacion-contenido {
+        grid-template-columns: 1fr;
+    }
+
+    .donacion-modal-completo,
+    .detalle-donacion-completo {
+        grid-column: 1;
+    }
+
+    .donacion-modal {
+        padding: 18px;
+    }
+}

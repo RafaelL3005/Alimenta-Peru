@@ -1,23 +1,48 @@
 
+const pool = require('../config/database');
+
 const solicitudModel = require('../models/solicitudModel');
 const organizacionModel = require('../models/organizacionModel');
 const alimentoModel = require('../models/alimentoModel');
 
+// ESTADOS PERMITIDOS
+const estadosPermitidos = [
+    'pendiente',
+    'aprobada',
+    'rechazada',
+    'entregada',
+    'cancelada'
+];
+
+// LISTAR SOLICITUDES
 const listar = async (req, res) => {
     try {
         const solicitudes = await solicitudModel.listar();
-        res.json(solicitudes);
+
+        return res.json({
+            total: solicitudes.length,
+            solicitudes
+        });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        console.error('Error al listar solicitudes:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al listar las solicitudes'
         });
     }
 };
 
+// OBTENER SOLICITUD POR ID
 const obtener = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensaje: 'ID de solicitud inválido'
+            });
+        }
+
         const solicitud = await solicitudModel.buscarPorId(id);
 
         if (!solicitud) {
@@ -26,16 +51,20 @@ const obtener = async (req, res) => {
             });
         }
 
-        res.json(solicitud);
+        return res.json({ solicitud });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        console.error('Error al obtener solicitud:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al obtener la solicitud'
         });
     }
 };
 
+// REGISTRAR SOLICITUD
 const registrar = async (req, res) => {
+    let conexion;
+
     try {
         const {
             organizacion_id,
@@ -44,23 +73,38 @@ const registrar = async (req, res) => {
             observacion
         } = req.body;
 
-        if (!organizacion_id || !alimento_id ||
+        const organizacionId = Number(organizacion_id);
+        const alimentoId = Number(alimento_id);
+        const cantidad = Number(cantidad_solicitada);
+
+        if (
+            !Number.isInteger(organizacionId) ||
+            organizacionId <= 0 ||
+            !Number.isInteger(alimentoId) ||
+            alimentoId <= 0 ||
             cantidad_solicitada === undefined ||
-            cantidad_solicitada === null) {
+            cantidad_solicitada === null ||
+            cantidad_solicitada === '' ||
+            !Number.isFinite(cantidad) ||
+            cantidad <= 0
+        ) {
             return res.status(400).json({
-                mensaje: 'Completa los campos obligatorios'
+                mensaje: 'Verifica la organización, el alimento y la cantidad solicitada'
             });
         }
 
-        if (!Number.isFinite(Number(cantidad_solicitada)) ||
-            Number(cantidad_solicitada) <= 0) {
+        if (
+            observacion !== undefined &&
+            observacion !== null &&
+            (typeof observacion !== 'string' || observacion.length > 1000)
+        ) {
             return res.status(400).json({
-                mensaje: 'La cantidad solicitada debe ser mayor que cero'
+                mensaje: 'La observación debe ser un texto de máximo 1000 caracteres'
             });
         }
 
         const organizacion =
-            await organizacionModel.buscarPorId(organizacion_id);
+            await organizacionModel.buscarPorId(organizacionId);
 
         if (!organizacion) {
             return res.status(404).json({
@@ -68,67 +112,122 @@ const registrar = async (req, res) => {
             });
         }
 
-        const alimento = await alimentoModel.buscarPorId(alimento_id);
+        conexion = await pool.getConnection();
+        await conexion.beginTransaction();
 
-        if (!alimento) {
+        // Bloquear alimento para evitar comprobaciones simultáneas
+        const [alimentos] = await conexion.query(`
+            SELECT id, cantidad, estado
+            FROM alimentos
+            WHERE id = ?
+            FOR UPDATE
+        `, [alimentoId]);
+
+        if (alimentos.length === 0) {
+            await conexion.rollback();
+
             return res.status(404).json({
                 mensaje: 'Alimento no encontrado'
             });
         }
 
+        const alimento = alimentos[0];
+
         if (alimento.estado !== 'disponible') {
+            await conexion.rollback();
+
             return res.status(400).json({
                 mensaje: 'El alimento no está disponible'
             });
         }
 
-        if (Number(cantidad_solicitada) > Number(alimento.cantidad)) {
+        const cantidadReservada =
+            await solicitudModel.obtenerCantidadReservada(
+                alimentoId,
+                null,
+                conexion
+            );
+
+        const cantidadDisponible =
+            Number(alimento.cantidad) - cantidadReservada;
+
+        if (cantidad > cantidadDisponible) {
+            await conexion.rollback();
+
             return res.status(400).json({
-                mensaje: 'La cantidad solicitada supera la cantidad disponible'
+                mensaje: 'La cantidad solicitada supera el inventario disponible para nuevas solicitudes',
+                cantidad_disponible: cantidadDisponible
             });
         }
 
-        const id = await solicitudModel.registrar(
-            organizacion_id,
-            alimento_id,
-            cantidad_solicitada,
-            observacion
-        );
+        const [resultado] = await conexion.query(`
+            INSERT INTO solicitudes (
+                organizacion_id,
+                alimento_id,
+                cantidad_solicitada,
+                observacion,
+                estado
+            )
+            VALUES (?, ?, ?, ?, 'pendiente')
+        `, [
+            organizacionId,
+            alimentoId,
+            cantidad,
+            observacion ? observacion.trim() : null
+        ]);
 
-        res.status(201).json({
+        await conexion.commit();
+
+        return res.status(201).json({
             mensaje: 'Solicitud registrada correctamente',
-            id
+            id: resultado.insertId,
+            estado: 'pendiente'
         });
+
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        if (conexion) {
+            await conexion.rollback();
+        }
+
+        console.error('Error al registrar solicitud:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al registrar la solicitud'
         });
+    } finally {
+        if (conexion) {
+            conexion.release();
+        }
     }
 };
 
+// ACTUALIZAR SOLICITUD
 const actualizar = async (req, res) => {
+    let conexion;
+
     try {
-        const { id } = req.params;
+        const id = Number(req.params.id);
+
         const {
             cantidad_solicitada,
             observacion,
             estado
         } = req.body;
 
-        const estadosPermitidos = [
-            'pendiente',
-            'aprobada',
-            'rechazada',
-            'entregada',
-            'cancelada'
-        ];
+        const cantidad = Number(cantidad_solicitada);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensaje: 'ID de solicitud inválido'
+            });
+        }
 
         if (
             cantidad_solicitada === undefined ||
             cantidad_solicitada === null ||
-            !Number.isFinite(Number(cantidad_solicitada)) ||
-            Number(cantidad_solicitada) <= 0 ||
+            cantidad_solicitada === '' ||
+            !Number.isFinite(cantidad) ||
+            cantidad <= 0 ||
             !estadosPermitidos.includes(estado)
         ) {
             return res.status(400).json({
@@ -136,70 +235,241 @@ const actualizar = async (req, res) => {
             });
         }
 
-        const solicitud = await solicitudModel.buscarPorId(id);
+        if (
+            observacion !== undefined &&
+            observacion !== null &&
+            (typeof observacion !== 'string' || observacion.length > 1000)
+        ) {
+            return res.status(400).json({
+                mensaje: 'La observación debe ser un texto de máximo 1000 caracteres'
+            });
+        }
 
-        if (!solicitud) {
+        // La entrega completa solo se registra desde el módulo de entregas.
+        if (estado === 'entregada') {
+            return res.status(400).json({
+                mensaje: 'El estado entregada se asigna automáticamente al completar las entregas'
+            });
+        }
+
+        conexion = await pool.getConnection();
+        await conexion.beginTransaction();
+
+        // Bloquear solicitud
+        const [solicitudes] = await conexion.query(`
+            SELECT *
+            FROM solicitudes
+            WHERE id = ?
+            FOR UPDATE
+        `, [id]);
+
+        if (solicitudes.length === 0) {
+            await conexion.rollback();
+
             return res.status(404).json({
                 mensaje: 'Solicitud no encontrada'
             });
         }
 
-        if (estado === 'aprobada') {
-            const alimento = await alimentoModel.buscarPorId(
-                solicitud.alimento_id
-            );
+        const solicitud = solicitudes[0];
 
-            if (
-                !alimento ||
-                alimento.estado !== 'disponible' ||
-                Number(cantidad_solicitada) > Number(alimento.cantidad)
-            ) {
+        if (solicitud.estado === 'entregada') {
+            await conexion.rollback();
+
+            return res.status(400).json({
+                mensaje: 'No se puede modificar una solicitud completamente entregada'
+            });
+        }
+
+        // Bloquear alimento
+        const [alimentos] = await conexion.query(`
+            SELECT id, cantidad, estado
+            FROM alimentos
+            WHERE id = ?
+            FOR UPDATE
+        `, [solicitud.alimento_id]);
+
+        if (alimentos.length === 0) {
+            await conexion.rollback();
+
+            return res.status(404).json({
+                mensaje: 'Alimento no encontrado'
+            });
+        }
+
+        const alimento = alimentos[0];
+
+        // Consultar entregas realizadas
+        const [entregas] = await conexion.query(`
+            SELECT COALESCE(SUM(cantidad_entregada), 0) AS total
+            FROM entregas
+            WHERE solicitud_id = ?
+        `, [id]);
+
+        const totalEntregado = Number(entregas[0].total);
+
+        if (cantidad < totalEntregado) {
+            await conexion.rollback();
+
+            return res.status(400).json({
+                mensaje: 'La cantidad solicitada no puede ser menor que lo que ya se entregó',
+                cantidad_entregada: totalEntregado
+            });
+        }
+
+        // Una solicitud con entregas parciales no puede rechazarse.
+        if (totalEntregado > 0 && estado === 'rechazada') {
+            await conexion.rollback();
+
+            return res.status(400).json({
+                mensaje: 'No se puede rechazar una solicitud que ya tiene entregas registradas. Puede cancelar la cantidad pendiente.'
+            });
+        }
+
+        // Si se aprueba, comprobar el inventario libre.
+        if (estado === 'aprobada') {
+            if (alimento.estado !== 'disponible') {
+                await conexion.rollback();
+
                 return res.status(400).json({
-                    mensaje: 'No hay cantidad suficiente del alimento disponible'
+                    mensaje: 'El alimento no está disponible'
+                });
+            }
+
+            // Excluir la propia solicitud para no contar dos veces su reserva.
+            const cantidadReservada =
+                await solicitudModel.obtenerCantidadReservada(
+                    solicitud.alimento_id,
+                    id,
+                    conexion
+                );
+
+            const cantidadLibre =
+                Number(alimento.cantidad) - cantidadReservada;
+
+            const cantidadPorReservar = cantidad - totalEntregado;
+
+            if (cantidadPorReservar > cantidadLibre) {
+                await conexion.rollback();
+
+                return res.status(400).json({
+                    mensaje: 'No hay inventario suficiente para aprobar esta solicitud',
+                    cantidad_disponible: Math.max(0, cantidadLibre),
+                    cantidad_por_reservar: cantidadPorReservar
                 });
             }
         }
 
-        await solicitudModel.actualizar(
-            id,
-            cantidad_solicitada,
-            observacion,
-            estado
-        );
+        // Guardar actualización
+        await conexion.query(`
+            UPDATE solicitudes
+            SET cantidad_solicitada = ?,
+                observacion = ?,
+                estado = ?
+            WHERE id = ?
+        `, [
+            cantidad,
+            observacion ? observacion.trim() : null,
+            estado,
+            id
+        ]);
 
-        res.json({
-            mensaje: 'Solicitud actualizada correctamente'
+        await conexion.commit();
+
+        return res.json({
+            mensaje: 'Solicitud actualizada correctamente',
+            estado,
+            cantidad_solicitada: cantidad,
+            cantidad_entregada: totalEntregado
         });
+
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        if (conexion) {
+            await conexion.rollback();
+        }
+
+        console.error('Error al actualizar solicitud:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al actualizar la solicitud'
         });
+    } finally {
+        if (conexion) {
+            conexion.release();
+        }
     }
 };
 
+// ELIMINAR SOLICITUD
 const eliminar = async (req, res) => {
+    let conexion;
+
     try {
-        const { id } = req.params;
+        const id = Number(req.params.id);
 
-        const solicitud = await solicitudModel.buscarPorId(id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensaje: 'ID de solicitud inválido'
+            });
+        }
 
-        if (!solicitud) {
+        conexion = await pool.getConnection();
+        await conexion.beginTransaction();
+
+        const [solicitudes] = await conexion.query(`
+            SELECT *
+            FROM solicitudes
+            WHERE id = ?
+            FOR UPDATE
+        `, [id]);
+
+        if (solicitudes.length === 0) {
+            await conexion.rollback();
+
             return res.status(404).json({
                 mensaje: 'Solicitud no encontrada'
             });
         }
 
-        await solicitudModel.eliminar(id);
+        const [entregas] = await conexion.query(`
+            SELECT COUNT(*) AS total
+            FROM entregas
+            WHERE solicitud_id = ?
+        `, [id]);
 
-        res.json({
+        if (Number(entregas[0].total) > 0) {
+            await conexion.rollback();
+
+            return res.status(409).json({
+                mensaje: 'No se puede eliminar una solicitud que tiene entregas registradas. Puede cancelarse para liberar su reserva pendiente.'
+            });
+        }
+
+        await conexion.query(
+            'DELETE FROM solicitudes WHERE id = ?',
+            [id]
+        );
+
+        await conexion.commit();
+
+        return res.json({
             mensaje: 'Solicitud eliminada correctamente'
         });
+
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        if (conexion) {
+            await conexion.rollback();
+        }
+
+        console.error('Error al eliminar solicitud:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al eliminar la solicitud'
         });
+    } finally {
+        if (conexion) {
+            conexion.release();
+        }
     }
 };
 

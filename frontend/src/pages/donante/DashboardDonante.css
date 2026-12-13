@@ -1,0 +1,123 @@
+
+.dashboard-donante-title {
+    margin-bottom: 25px;
+}
+
+.dashboard-donante-title h2 {
+    color: #245b45;
+    margin: 0 0 7px;
+}
+
+.dashboard-donante-title p {
+    color: #777;
+    margin: 0;
+}
+
+.donante-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.donante-stat-card {
+    background: #ffffff;
+    padding: 23px;
+    border-radius: 12px;
+    border: 1px solid #e9e5de;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.donante-stat-card span {
+    color: #777;
+    font-size: 14px;
+}
+
+.donante-stat-card strong {
+    color: #245b45;
+    font-size: 30px;
+}
+
+.donante-recent {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e9e5de;
+}
+
+.donante-recent h3 {
+    color: #245b45;
+    margin: 0 0 20px;
+}
+
+.donante-table-container {
+    overflow-x: auto;
+}
+
+.donante-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.donante-table th,
+.donante-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #eeeeee;
+    font-size: 14px;
+}
+
+.donante-table th {
+    color: #666;
+    background: #f8f6f2;
+}
+
+.donante-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #eeeeee;
+}
+
+.donante-status.disponible {
+    color: #216b43;
+    background: #e1f3e7;
+}
+
+.donante-status.reservado {
+    color: #8a6418;
+    background: #fff2d2;
+}
+
+.donante-status.entregado {
+    color: #245b8a;
+    background: #e1efff;
+}
+
+.donante-status.vencido {
+    color: #a83232;
+    background: #ffe5e5;
+}
+
+.donante-error {
+    padding: 12px;
+    margin-bottom: 18px;
+    color: #a83232;
+    background: #ffe5e5;
+    border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+    .donante-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .donante-stats {
+        grid-template-columns: 1fr;
+    }
+}

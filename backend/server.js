@@ -13,6 +13,7 @@ const alimentoRoutes = require('./routes/alimentoRoutes');
 const solicitudRoutes = require('./routes/solicitudRoutes');
 const entregaRoutes = require('./routes/entregaRoutes');
 const reporteRoutes = require('./routes/reporteRoutes');
+const donantePortalRoutes = require('./routes/donantePortalRoutes');
 
 const app = express();
 
@@ -50,23 +51,18 @@ app.get('/api/health', async (req, res) => {
 // Rutas de autenticación
 app.use('/api/auth', authRoutes);
 
-// Rutas de usuarios
+// Rutas administrativas
 app.use('/api/usuarios', usuariosRoutes);
-
-// Rutas de donantes
 app.use('/api/donantes', donanteRoutes);
-
-// Rutas de organizaciones
 app.use('/api/organizaciones', organizacionRoutes);
-
-// Rutas de alimentos
 app.use('/api/alimentos', alimentoRoutes);
-
 app.use('/api/solicitudes', solicitudRoutes);
-
 app.use('/api/entregas', entregaRoutes);
-
 app.use('/api/reportes', reporteRoutes);
+
+// Portal del donante
+app.use('/api/donante', donantePortalRoutes);
+
 // Ruta no encontrada
 app.use((req, res) => {
     res.status(404).json({

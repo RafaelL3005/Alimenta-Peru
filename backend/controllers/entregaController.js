@@ -1,22 +1,38 @@
 
 const pool = require('../config/database');
 const entregaModel = require('../models/entregaModel');
+const solicitudModel = require('../models/solicitudModel');
 
+// LISTAR ENTREGAS
 const listar = async (req, res) => {
     try {
         const entregas = await entregaModel.listar();
-        res.json(entregas);
+
+        return res.json({
+            total: entregas.length,
+            entregas
+        });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        console.error('Error al listar entregas:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al listar las entregas'
         });
     }
 };
 
+// OBTENER ENTREGA POR ID
 const obtener = async (req, res) => {
     try {
-        const entrega = await entregaModel.buscarPorId(req.params.id);
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensaje: 'ID de entrega inválido'
+            });
+        }
+
+        const entrega = await entregaModel.buscarPorId(id);
 
         if (!entrega) {
             return res.status(404).json({
@@ -24,17 +40,19 @@ const obtener = async (req, res) => {
             });
         }
 
-        res.json(entrega);
+        return res.json({ entrega });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        console.error('Error al obtener entrega:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al obtener la entrega'
         });
     }
 };
 
+// REGISTRAR ENTREGA
 const registrar = async (req, res) => {
-    const conexion = await pool.getConnection();
+    let conexion;
 
     try {
         const {
@@ -43,31 +61,49 @@ const registrar = async (req, res) => {
             observacion
         } = req.body;
 
+        const solicitudId = Number(solicitud_id);
+        const cantidadNueva = Number(cantidad_entregada);
+
         if (
-            !solicitud_id ||
+            !Number.isInteger(solicitudId) ||
+            solicitudId <= 0 ||
             cantidad_entregada === undefined ||
             cantidad_entregada === null ||
-            !Number.isFinite(Number(cantidad_entregada)) ||
-            Number(cantidad_entregada) <= 0
+            cantidad_entregada === '' ||
+            !Number.isFinite(cantidadNueva) ||
+            cantidadNueva <= 0
         ) {
             return res.status(400).json({
-                mensaje: 'Completa los campos y verifica la cantidad entregada'
+                mensaje: 'Verifica la solicitud y la cantidad entregada'
             });
         }
 
-        const registrado_por = req.usuario.id;
+        if (
+            observacion !== undefined &&
+            observacion !== null &&
+            (typeof observacion !== 'string' || observacion.length > 1000)
+        ) {
+            return res.status(400).json({
+                mensaje: 'La observación debe ser un texto de máximo 1000 caracteres'
+            });
+        }
 
+        const registradoPor = req.usuario.id;
+
+        conexion = await pool.getConnection();
         await conexion.beginTransaction();
 
+        // Bloquear solicitud
         const [solicitudes] = await conexion.query(`
             SELECT *
             FROM solicitudes
             WHERE id = ?
             FOR UPDATE
-        `, [solicitud_id]);
+        `, [solicitudId]);
 
         if (solicitudes.length === 0) {
             await conexion.rollback();
+
             return res.status(404).json({
                 mensaje: 'Solicitud no encontrada'
             });
@@ -75,13 +111,15 @@ const registrar = async (req, res) => {
 
         const solicitud = solicitudes[0];
 
-        if (!['aprobada', 'pendiente'].includes(solicitud.estado)) {
+        if (solicitud.estado !== 'aprobada') {
             await conexion.rollback();
+
             return res.status(400).json({
-                mensaje: 'La solicitud no permite registrar entregas'
+                mensaje: 'Solo se pueden registrar entregas de solicitudes aprobadas'
             });
         }
 
+        // Bloquear alimento
         const [alimentos] = await conexion.query(`
             SELECT *
             FROM alimentos
@@ -91,6 +129,7 @@ const registrar = async (req, res) => {
 
         if (alimentos.length === 0) {
             await conexion.rollback();
+
             return res.status(404).json({
                 mensaje: 'Alimento no encontrado'
             });
@@ -98,34 +137,52 @@ const registrar = async (req, res) => {
 
         const alimento = alimentos[0];
 
+        // Calcular entregas anteriores de esta solicitud
         const [entregasAnteriores] = await conexion.query(`
             SELECT COALESCE(SUM(cantidad_entregada), 0) AS total
             FROM entregas
             WHERE solicitud_id = ?
-        `, [solicitud_id]);
+        `, [solicitudId]);
 
         const totalEntregado = Number(entregasAnteriores[0].total);
         const cantidadSolicitada = Number(solicitud.cantidad_solicitada);
-        const cantidadDisponible = Number(alimento.cantidad);
-        const cantidadNueva = Number(cantidad_entregada);
+        const stockFisico = Number(alimento.cantidad);
 
-        if (totalEntregado + cantidadNueva > cantidadSolicitada) {
+        const pendienteEntregar = cantidadSolicitada - totalEntregado;
+
+        if (cantidadNueva > pendienteEntregar) {
             await conexion.rollback();
+
             return res.status(400).json({
-                mensaje: 'La cantidad supera lo solicitado'
+                mensaje: 'La cantidad supera lo pendiente de entregar',
+                cantidad_pendiente: pendienteEntregar
             });
         }
 
-        if (
-            alimento.estado !== 'disponible' ||
-            cantidadNueva > cantidadDisponible
-        ) {
+        // Comprobar reservas de otras solicitudes aprobadas
+        const cantidadReservada =
+            await solicitudModel.obtenerCantidadReservada(
+                solicitud.alimento_id,
+                solicitudId,
+                conexion
+            );
+
+        // Stock que no está comprometido con otras organizaciones
+        const stockDisponible =
+            stockFisico - cantidadReservada;
+
+        if (cantidadNueva > stockDisponible) {
             await conexion.rollback();
+
             return res.status(400).json({
-                mensaje: 'No hay suficiente alimento disponible'
+                mensaje: 'No hay suficiente inventario libre para realizar esta entrega',
+                stock_fisico: stockFisico,
+                cantidad_reservada: cantidadReservada,
+                stock_disponible: Math.max(0, stockDisponible)
             });
         }
 
+        // Registrar entrega
         await conexion.query(`
             INSERT INTO entregas (
                 solicitud_id,
@@ -135,13 +192,24 @@ const registrar = async (req, res) => {
             )
             VALUES (?, ?, ?, ?)
         `, [
-            solicitud_id,
+            solicitudId,
             cantidadNueva,
-            observacion || null,
-            registrado_por
+            observacion ? observacion.trim() : null,
+            registradoPor
         ]);
 
-        const nuevoStock = cantidadDisponible - cantidadNueva;
+        // Actualizar inventario físico
+        const nuevoStock = Math.max(0, stockFisico - cantidadNueva);
+
+        const nuevoTotalEntregado = totalEntregado + cantidadNueva;
+
+        const nuevoEstadoSolicitud =
+            nuevoTotalEntregado >= cantidadSolicitada
+                ? 'entregada'
+                : 'aprobada';
+
+        const nuevoEstadoAlimento =
+            nuevoStock === 0 ? 'entregado' : 'disponible';
 
         await conexion.query(`
             UPDATE alimentos
@@ -150,46 +218,62 @@ const registrar = async (req, res) => {
             WHERE id = ?
         `, [
             nuevoStock,
-            nuevoStock === 0 ? 'entregado' : 'disponible',
+            nuevoEstadoAlimento,
             solicitud.alimento_id
         ]);
 
-        const nuevoTotal = totalEntregado + cantidadNueva;
-
-        const nuevoEstado = nuevoTotal >= cantidadSolicitada
-            ? 'entregada'
-            : 'aprobada';
-
+        // Actualizar solicitud
         await conexion.query(`
             UPDATE solicitudes
             SET estado = ?
             WHERE id = ?
-        `, [nuevoEstado, solicitud_id]);
+        `, [
+            nuevoEstadoSolicitud,
+            solicitudId
+        ]);
 
         await conexion.commit();
 
-        res.status(201).json({
+        return res.status(201).json({
             mensaje: 'Entrega registrada correctamente',
             cantidad_entregada: cantidadNueva,
             stock_restante: nuevoStock,
-            estado_solicitud: nuevoEstado
+            cantidad_pendiente: Math.max(
+                0,
+                cantidadSolicitada - nuevoTotalEntregado
+            ),
+            estado_solicitud: nuevoEstadoSolicitud
         });
 
     } catch (error) {
-        await conexion.rollback();
-        console.error(error);
+        if (conexion) {
+            await conexion.rollback();
+        }
 
-        res.status(500).json({
+        console.error('Error al registrar entrega:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al registrar la entrega'
         });
     } finally {
-        conexion.release();
+        if (conexion) {
+            conexion.release();
+        }
     }
 };
 
+// ELIMINAR ENTREGA
 const eliminar = async (req, res) => {
     try {
-        const entrega = await entregaModel.buscarPorId(req.params.id);
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensaje: 'ID de entrega inválido'
+            });
+        }
+
+        const entrega = await entregaModel.buscarPorId(id);
 
         if (!entrega) {
             return res.status(404).json({
@@ -200,10 +284,10 @@ const eliminar = async (req, res) => {
         return res.status(400).json({
             mensaje: 'No se permite eliminar una entrega registrada porque afectaría el inventario y el historial de distribución.'
         });
-
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
+        console.error('Error al procesar eliminación:', error);
+
+        return res.status(500).json({
             mensaje: 'Error al procesar la solicitud'
         });
     }

@@ -1,0 +1,78 @@
+
+.perfil-donante-header {
+    margin-bottom: 25px;
+}
+
+.perfil-donante-header h2 {
+    color: #245b45;
+    margin: 0 0 7px;
+}
+
+.perfil-donante-header p {
+    color: #777;
+    margin: 0;
+}
+
+.perfil-donante-card {
+    max-width: 850px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e9e5de;
+    border-radius: 12px;
+}
+
+.perfil-donante-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #e1f3e7;
+    color: #245b45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.perfil-donante-info h3 {
+    color: #245b45;
+    margin: 0 0 5px;
+}
+
+.perfil-donante-info span {
+    color: #888;
+    font-size: 14px;
+}
+
+.perfil-donante-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.perfil-donante-datos label {
+    color: #888;
+    font-size: 13px;
+}
+
+.perfil-donante-datos p {
+    color: #333;
+    font-weight: 600;
+    margin: 7px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.perfil-donante-error {
+    padding: 15px;
+    color: #a83232;
+    background: #ffe5e5;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .perfil-donante-datos {
+        grid-template-columns: 1fr;
+    }
+}

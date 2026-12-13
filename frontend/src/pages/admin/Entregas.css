@@ -1,0 +1,345 @@
+
+.entregas-page {
+    width: 100%;
+    padding: 10px;
+    color: #51483f;
+}
+
+.entregas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.entregas-header h1 {
+    margin: 0 0 7px;
+    color: #51483f;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.entregas-header p {
+    margin: 0;
+    color: #8b8176;
+    font-size: 14px;
+}
+
+.btn-nueva-entrega {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #8b9b75;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-nueva-entrega:hover {
+    background: #74865e;
+}
+
+.btn-nueva-entrega:disabled {
+    background: #aaa99f;
+    cursor: not-allowed;
+}
+
+.entregas-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.entrega-card {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #eee8df;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(80, 65, 45, 0.04);
+}
+
+.entrega-card span {
+    display: block;
+    margin-bottom: 12px;
+    color: #8b8176;
+    font-size: 13px;
+}
+
+.entrega-card strong {
+    color: #51483f;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.entregas-filtros {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.entregas-filtros input {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 13px;
+    border: 1px solid #e6ded3;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #51483f;
+    outline: none;
+    font-size: 14px;
+}
+
+.entregas-filtros input:focus {
+    border-color: #8b9b75;
+    box-shadow: 0 0 0 3px rgba(139, 155, 117, 0.12);
+}
+
+.entregas-tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #eee8df;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(80, 65, 45, 0.04);
+}
+
+.entregas-tabla {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.entregas-tabla thead {
+    background: #f7f4ee;
+}
+
+.entregas-tabla th {
+    padding: 15px 13px;
+    color: #70675d;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.entregas-tabla td {
+    padding: 15px 13px;
+    border-top: 1px solid #f0ebe4;
+    color: #61594f;
+    font-size: 13px;
+}
+
+.entregas-tabla tbody tr:hover {
+    background: #fcfbf8;
+}
+
+.tabla-vacia {
+    padding: 35px !important;
+    color: #968d82 !important;
+    text-align: center;
+}
+
+.entrega-mensaje,
+.entrega-error {
+    margin-bottom: 18px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.entrega-mensaje {
+    background: #eaf2e5;
+    color: #557446;
+}
+
+.entrega-error {
+    background: #f9e4e1;
+    color: #a84f46;
+}
+
+.entrega-modal-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(25, 30, 25, 0.55);
+    overflow-y: auto;
+}
+
+.entrega-modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+
+.entrega-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 23px;
+}
+
+.entrega-modal-header h2 {
+    margin: 0 0 6px;
+    color: #51483f;
+    font-size: 21px;
+}
+
+.entrega-modal-header p {
+    margin: 0;
+    color: #8b8176;
+    font-size: 13px;
+}
+
+.btn-cerrar-modal {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 7px;
+    background: #f3efe9;
+    color: #655b50;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.entrega-modal form {
+    display: flex;
+    flex-direction: column;
+}
+
+.entrega-modal form label {
+    margin: 14px 0 7px;
+    color: #62584e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.entrega-modal form input,
+.entrega-modal form select,
+.entrega-modal form textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #e6ded3;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #51483f;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.entrega-modal form input:focus,
+.entrega-modal form select:focus,
+.entrega-modal form textarea:focus {
+    border-color: #8b9b75;
+    box-shadow: 0 0 0 3px rgba(139, 155, 117, 0.12);
+}
+
+.entrega-modal form textarea {
+    resize: vertical;
+}
+
+.entrega-info-pendiente {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #f1f5ec;
+    color: #63764f;
+    font-size: 13px;
+}
+
+.entrega-info-pendiente strong {
+    font-size: 16px;
+}
+
+.entrega-modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn-cancelar-entrega,
+.btn-guardar-entrega {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-cancelar-entrega {
+    background: #f0ece6;
+    color: #6d6257;
+}
+
+.btn-guardar-entrega {
+    background: #8b9b75;
+    color: #ffffff;
+}
+
+.btn-guardar-entrega:hover {
+    background: #74865e;
+}
+
+.btn-guardar-entrega:disabled,
+.btn-cancelar-entrega:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .entregas-resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .entregas-page {
+        padding: 5px;
+    }
+
+    .entregas-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .entregas-resumen {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .entrega-card {
+        padding: 15px;
+    }
+
+    .entrega-modal {
+        padding: 18px;
+    }
+
+    .entrega-modal-acciones {
+        flex-direction: column-reverse;
+    }
+
+    .btn-cancelar-entrega,
+    .btn-guardar-entrega {
+        width: 100%;
+    }
+}

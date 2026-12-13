@@ -1,0 +1,305 @@
+
+.donantes-page {
+    width: 100%;
+}
+
+.donantes-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.donantes-heading h1 {
+    color: #214d39;
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.donantes-heading p {
+    color: #77847b;
+    margin: 0;
+}
+
+.donante-btn-nuevo,
+.donante-btn-guardar {
+    background: #286447;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.donante-btn-nuevo:hover,
+.donante-btn-guardar:hover {
+    background: #214d39;
+}
+
+.donantes-toolbar {
+    background: white;
+    border: 1px solid #e5eae5;
+    border-radius: 9px;
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.donantes-toolbar input {
+    width: 380px;
+    max-width: 100%;
+    padding: 11px;
+    border: 1px solid #dce4dc;
+    border-radius: 6px;
+    outline: none;
+}
+
+.donantes-toolbar input:focus {
+    border-color: #286447;
+}
+
+.donantes-toolbar span {
+    color: #68786d;
+    font-size: 13px;
+}
+
+.donantes-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5eae5;
+    border-radius: 9px;
+}
+
+.donantes-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+.donantes-table th {
+    background: #f0f5f0;
+    color: #365c45;
+    font-size: 13px;
+    text-align: left;
+    padding: 15px;
+}
+
+.donantes-table td {
+    padding: 14px 15px;
+    border-top: 1px solid #edf0ed;
+    color: #4c5c51;
+    font-size: 13px;
+}
+
+.donantes-table tbody tr:hover {
+    background: #fafcf9;
+}
+
+.donante-tipo {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+.tipo-persona {
+    background: #e1f2e7;
+    color: #287044;
+}
+
+.tipo-empresa {
+    background: #e2edf9;
+    color: #315d91;
+}
+
+.donantes-acciones {
+    display: flex;
+    gap: 7px;
+}
+
+.donantes-acciones button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.donante-btn-editar {
+    background: #e6f0e8;
+    color: #286447;
+}
+
+.donante-btn-eliminar {
+    background: #fce8e7;
+    color: #b42318;
+}
+
+.donantes-vacio,
+.donantes-loading {
+    text-align: center;
+    padding: 25px !important;
+    color: #77847b;
+}
+
+.donantes-mensaje,
+.donantes-error {
+    padding: 13px 16px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.donantes-mensaje {
+    background: #e8f5eb;
+    color: #286447;
+}
+
+.donantes-error {
+    background: #fff0ef;
+    color: #b42318;
+}
+
+/* MODAL */
+.donantes-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 35, 26, .55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.donantes-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.donantes-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.donantes-modal-header h2 {
+    color: #214d39;
+    font-size: 20px;
+    margin: 0;
+}
+
+.donantes-modal-header button {
+    border: none;
+    background: transparent;
+    font-size: 27px;
+    cursor: pointer;
+    color: #68786d;
+}
+
+.donantes-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.donantes-modal label {
+    color: #435448;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 7px;
+}
+
+.donantes-modal input,
+.donantes-modal select,
+.donantes-modal textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce4dc;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+}
+
+.donantes-modal input:focus,
+.donantes-modal select:focus,
+.donantes-modal textarea:focus {
+    border-color: #286447;
+}
+
+.donantes-modal textarea {
+    resize: vertical;
+}
+
+.donantes-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.donantes-modal-actions button {
+    padding: 11px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.donante-btn-cancelar {
+    background: #f0f2f0;
+    color: #4c5c51;
+    border: none;
+}
+
+.donantes-ayuda {
+    color: #8a5b16;
+    background: #fff6e5;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.donantes-usuario-info {
+    padding: 12px;
+    background: #f0f5f0;
+    border-radius: 7px;
+    color: #365c45;
+    margin-bottom: 8px;
+}
+
+.donantes-usuario-info p {
+    margin: 7px 0;
+}
+
+.donantes-usuario-info small {
+    color: #68786d;
+}
+
+.donante-btn-guardar:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+    .donantes-heading,
+    .donantes-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .donantes-toolbar input {
+        width: 100%;
+    }
+}

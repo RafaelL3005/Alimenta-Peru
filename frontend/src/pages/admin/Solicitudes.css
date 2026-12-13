@@ -1,0 +1,277 @@
+
+.solicitudes-page {
+    width: 100%;
+    padding: 10px;
+    color: #51483f;
+}
+
+.solicitudes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.solicitudes-header h1 {
+    margin: 0 0 7px;
+    color: #51483f;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.solicitudes-header p {
+    margin: 0;
+    color: #8b8176;
+    font-size: 14px;
+}
+
+.btn-actualizar {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #8b9b75;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-actualizar:hover {
+    background: #74865e;
+}
+
+.solicitudes-resumen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.solicitud-card {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #eee8df;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(80, 65, 45, 0.04);
+}
+
+.solicitud-card span {
+    display: block;
+    margin-bottom: 12px;
+    color: #8b8176;
+    font-size: 13px;
+}
+
+.solicitud-card strong {
+    color: #51483f;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.solicitudes-filtros {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.solicitudes-filtros input,
+.solicitudes-filtros select {
+    min-height: 42px;
+    padding: 10px 13px;
+    border: 1px solid #e6ded3;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #51483f;
+    outline: none;
+    font-size: 14px;
+}
+
+.solicitudes-filtros input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.solicitudes-filtros select {
+    min-width: 190px;
+    cursor: pointer;
+}
+
+.solicitudes-filtros input:focus,
+.solicitudes-filtros select:focus {
+    border-color: #8b9b75;
+    box-shadow: 0 0 0 3px rgba(139, 155, 117, 0.12);
+}
+
+.solicitudes-tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #eee8df;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(80, 65, 45, 0.04);
+}
+
+.solicitudes-tabla {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.solicitudes-tabla thead {
+    background: #f7f4ee;
+}
+
+.solicitudes-tabla th {
+    padding: 15px 13px;
+    color: #70675d;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.solicitudes-tabla td {
+    padding: 15px 13px;
+    border-top: 1px solid #f0ebe4;
+    color: #61594f;
+    font-size: 13px;
+}
+
+.solicitudes-tabla tbody tr:hover {
+    background: #fcfbf8;
+}
+
+.tabla-vacia {
+    padding: 35px !important;
+    color: #968d82 !important;
+    text-align: center;
+}
+
+.estado {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.estado-pendiente {
+    background: #fff1d6;
+    color: #a66b16;
+}
+
+.estado-aprobada {
+    background: #e5efdf;
+    color: #557446;
+}
+
+.estado-rechazada {
+    background: #f9e4e1;
+    color: #b45c50;
+}
+
+.estado-entregada {
+    background: #e1edf2;
+    color: #47768b;
+}
+
+.estado-cancelada {
+    background: #eee9e3;
+    color: #786e63;
+}
+
+.solicitud-acciones {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.btn-aprobar,
+.btn-rechazar {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-aprobar {
+    background: #e5efdf;
+    color: #557446;
+}
+
+.btn-rechazar {
+    background: #f9e4e1;
+    color: #b45c50;
+}
+
+.btn-aprobar:hover,
+.btn-rechazar:hover {
+    opacity: 0.75;
+}
+
+.sin-acciones {
+    color: #a49b90;
+    font-size: 12px;
+}
+
+.solicitud-mensaje,
+.solicitud-error {
+    margin-bottom: 18px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.solicitud-mensaje {
+    background: #eaf2e5;
+    color: #557446;
+}
+
+.solicitud-error {
+    background: #f9e4e1;
+    color: #a84f46;
+}
+
+@media (max-width: 900px) {
+    .solicitudes-resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .solicitudes-page {
+        padding: 5px;
+    }
+
+    .solicitudes-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .solicitudes-filtros {
+        flex-direction: column;
+    }
+
+    .solicitudes-filtros select {
+        width: 100%;
+    }
+
+    .solicitudes-resumen {
+        gap: 10px;
+    }
+
+    .solicitud-card {
+        padding: 15px;
+    }
+
+    .solicitud-card strong {
+        font-size: 23px;
+    }
+}

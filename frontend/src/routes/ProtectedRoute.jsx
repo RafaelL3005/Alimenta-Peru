@@ -1,31 +1,30 @@
 
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
-function ProtectedRoute({ rolesPermitidos }) {
+function ProtectedRoute({ children, roles = [] }) {
     const token = localStorage.getItem('token');
-    const usuarioGuardado = localStorage.getItem('usuario');
 
-    // Si no existe una sesión, regresar al login.
-    if (!token || !usuarioGuardado) {
-        return <Navigate to="/login" replace />;
-    }
-
-    let usuario;
+    let usuario = null;
 
     try {
-        usuario = JSON.parse(usuarioGuardado);
-    } catch {
-        localStorage.removeItem('token');
+        const usuarioGuardado = localStorage.getItem('usuario');
+        usuario = usuarioGuardado
+            ? JSON.parse(usuarioGuardado)
+            : null;
+    } catch (error) {
+        console.error('Error al leer el usuario:', error);
         localStorage.removeItem('usuario');
+    }
+
+    if (!token || !usuario) {
         return <Navigate to="/login" replace />;
     }
 
-    // Verificar que el rol tenga permiso para ingresar.
-    if (!rolesPermitidos.includes(usuario.rol)) {
+    if (!usuario.rol || !roles.includes(usuario.rol)) {
         return <Navigate to="/login" replace />;
     }
 
-    return <Outlet />;
+    return children;
 }
 
 export default ProtectedRoute;

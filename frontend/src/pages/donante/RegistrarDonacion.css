@@ -1,0 +1,122 @@
+
+.registrar-donacion-header {
+    margin-bottom: 25px;
+}
+
+.registrar-donacion-header h2 {
+    color: #245b45;
+    margin: 0 0 7px;
+}
+
+.registrar-donacion-header p {
+    color: #777;
+    margin: 0;
+}
+
+.donacion-form {
+    background: #ffffff;
+    padding: 28px;
+    border: 1px solid #e9e5de;
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 900px;
+}
+
+.form-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-grupo-completo {
+    grid-column: 1 / -1;
+}
+
+.form-grupo label {
+    color: #444;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-grupo input,
+.form-grupo select,
+.form-grupo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #dcdcdc;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+}
+
+.form-grupo input:focus,
+.form-grupo select:focus,
+.form-grupo textarea:focus {
+    border-color: #39785d;
+    box-shadow: 0 0 0 2px rgba(57, 120, 93, 0.1);
+}
+
+.form-grupo textarea {
+    resize: vertical;
+}
+
+.donacion-form-acciones {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.donacion-form-acciones button {
+    padding: 13px 22px;
+    background: #245b45;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.donacion-form-acciones button:hover {
+    background: #39785d;
+}
+
+.donacion-form-acciones button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.donacion-mensaje-exito,
+.donacion-mensaje-error {
+    grid-column: 1 / -1;
+    padding: 13px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.donacion-mensaje-exito {
+    color: #216b43;
+    background: #e1f3e7;
+}
+
+.donacion-mensaje-error {
+    color: #a83232;
+    background: #ffe5e5;
+}
+
+@media (max-width: 650px) {
+    .donacion-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .form-grupo-completo,
+    .donacion-form-acciones,
+    .donacion-mensaje-exito,
+    .donacion-mensaje-error {
+        grid-column: 1;
+    }
+}

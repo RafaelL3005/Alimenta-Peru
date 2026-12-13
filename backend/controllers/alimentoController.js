@@ -20,11 +20,16 @@ const estadosPermitidos = [
     'vencido'
 ];
 
+// VALIDAR TEXTO
+const esTextoValido = (valor) => {
+    return typeof valor === 'string' && valor.trim().length > 0;
+};
+
 // VALIDAR FECHA
 const validarFecha = (fecha) => {
     if (!fecha) return true;
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
         return false;
     }
 
@@ -46,7 +51,7 @@ const validarDatos = (
     unidad,
     fechaVencimiento
 ) => {
-    if (!nombre || !nombre.trim()) {
+    if (!esTextoValido(nombre)) {
         return 'El nombre del alimento es obligatorio';
     }
 
@@ -68,7 +73,7 @@ const validarDatos = (
         return 'La cantidad debe ser un número mayor que cero';
     }
 
-    if (!unidad || !unidad.trim() || unidad.trim().length > 30) {
+    if (!esTextoValido(unidad) || unidad.trim().length > 30) {
         return 'Ingrese una unidad válida de medida';
     }
 
@@ -77,6 +82,16 @@ const validarDatos = (
     }
 
     return null;
+};
+
+// VALIDAR DONANTE
+const validarDonante = async (donanteId) => {
+    if (!Number.isInteger(donanteId) || donanteId <= 0) {
+        return false;
+    }
+
+    const donante = await Alimento.buscarDonante(donanteId);
+    return Boolean(donante);
 };
 
 // LISTAR ALIMENTOS
@@ -88,7 +103,6 @@ const listar = async (req, res) => {
             total: alimentos.length,
             alimentos
         });
-
     } catch (error) {
         console.error('Error al listar alimentos:', error);
 
@@ -118,7 +132,6 @@ const obtener = async (req, res) => {
         }
 
         return res.json({ alimento });
-
     } catch (error) {
         console.error('Error al obtener alimento:', error);
 
@@ -144,12 +157,6 @@ const registrar = async (req, res) => {
 
         const donanteId = Number(donante_id);
 
-        if (!Number.isInteger(donanteId) || donanteId <= 0) {
-            return res.status(400).json({
-                mensaje: 'Ingrese un ID de donante válido'
-            });
-        }
-
         const errorValidacion = validarDatos(
             nombre,
             categoria,
@@ -164,26 +171,30 @@ const registrar = async (req, res) => {
             });
         }
 
-        if (descripcion && descripcion.length > 1000) {
-            return res.status(400).json({
-                mensaje: 'La descripción no puede superar los 1000 caracteres'
+        if (!await validarDonante(donanteId)) {
+            return res.status(404).json({
+                mensaje: 'El donante indicado no existe'
             });
         }
 
         if (
-            condicion_almacenamiento &&
-            condicion_almacenamiento.length > 150
+            descripcion !== undefined &&
+            descripcion !== null &&
+            (typeof descripcion !== 'string' || descripcion.length > 1000)
         ) {
             return res.status(400).json({
-                mensaje: 'La condición de almacenamiento no puede superar los 150 caracteres'
+                mensaje: 'La descripción debe ser un texto de máximo 1000 caracteres'
             });
         }
 
-        const donante = await Alimento.buscarDonante(donanteId);
-
-        if (!donante) {
-            return res.status(404).json({
-                mensaje: 'El donante indicado no existe'
+        if (
+            condicion_almacenamiento !== undefined &&
+            condicion_almacenamiento !== null &&
+            (typeof condicion_almacenamiento !== 'string' ||
+                condicion_almacenamiento.length > 150)
+        ) {
+            return res.status(400).json({
+                mensaje: 'La condición de almacenamiento debe ser un texto de máximo 150 caracteres'
             });
         }
 
@@ -208,11 +219,10 @@ const registrar = async (req, res) => {
                 nombre: nombre.trim(),
                 categoria,
                 cantidad: Number(cantidad),
-                unidad,
+                unidad: unidad.trim(),
                 fecha_vencimiento: fecha_vencimiento || null
             }
         });
-
     } catch (error) {
         console.error('Error al registrar alimento:', error);
 
@@ -222,7 +232,7 @@ const registrar = async (req, res) => {
     }
 };
 
-// ACTUALIZAR ALIMENTO
+// ACTUALIZAR DATOS DEL ALIMENTO
 const actualizar = async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -232,59 +242,14 @@ const actualizar = async (req, res) => {
             nombre,
             descripcion,
             categoria,
-            cantidad,
             unidad,
             fecha_vencimiento,
-            condicion_almacenamiento,
-            estado
+            condicion_almacenamiento
         } = req.body;
 
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 mensaje: 'ID de alimento inválido'
-            });
-        }
-
-        const donanteId = Number(donante_id);
-
-        if (!Number.isInteger(donanteId) || donanteId <= 0) {
-            return res.status(400).json({
-                mensaje: 'Ingrese un ID de donante válido'
-            });
-        }
-
-        const errorValidacion = validarDatos(
-            nombre,
-            categoria,
-            cantidad,
-            unidad,
-            fecha_vencimiento
-        );
-
-        if (errorValidacion) {
-            return res.status(400).json({
-                mensaje: errorValidacion
-            });
-        }
-
-        if (!estadosPermitidos.includes(estado)) {
-            return res.status(400).json({
-                mensaje: 'El estado del alimento no es válido'
-            });
-        }
-
-        if (descripcion && descripcion.length > 1000) {
-            return res.status(400).json({
-                mensaje: 'La descripción no puede superar los 1000 caracteres'
-            });
-        }
-
-        if (
-            condicion_almacenamiento &&
-            condicion_almacenamiento.length > 150
-        ) {
-            return res.status(400).json({
-                mensaje: 'La condición de almacenamiento no puede superar los 150 caracteres'
             });
         }
 
@@ -296,33 +261,70 @@ const actualizar = async (req, res) => {
             });
         }
 
-        const donante = await Alimento.buscarDonante(donanteId);
+        // La cantidad y el estado no se reciben desde la edición.
+        // Así se evita alterar el inventario mediante este endpoint.
+        const donanteId = Number(donante_id);
 
-        if (!donante) {
+        if (!await validarDonante(donanteId)) {
             return res.status(404).json({
                 mensaje: 'El donante indicado no existe'
             });
         }
 
+        const errorValidacion = validarDatos(
+            nombre,
+            categoria,
+            1,
+            unidad,
+            fecha_vencimiento
+        );
+
+        if (errorValidacion) {
+            return res.status(400).json({
+                mensaje: errorValidacion
+            });
+        }
+
+        if (
+            descripcion !== undefined &&
+            descripcion !== null &&
+            (typeof descripcion !== 'string' || descripcion.length > 1000)
+        ) {
+            return res.status(400).json({
+                mensaje: 'La descripción debe ser un texto de máximo 1000 caracteres'
+            });
+        }
+
+        if (
+            condicion_almacenamiento !== undefined &&
+            condicion_almacenamiento !== null &&
+            (typeof condicion_almacenamiento !== 'string' ||
+                condicion_almacenamiento.length > 150)
+        ) {
+            return res.status(400).json({
+                mensaje: 'La condición de almacenamiento debe ser un texto de máximo 150 caracteres'
+            });
+        }
+
+        // Se conserva la cantidad y el estado actuales.
         await Alimento.actualizar(
             id,
             donanteId,
             nombre.trim(),
             descripcion ? descripcion.trim() : null,
             categoria,
-            Number(cantidad),
+            Number(alimento.cantidad),
             unidad.trim(),
             fecha_vencimiento || null,
             condicion_almacenamiento
                 ? condicion_almacenamiento.trim()
                 : null,
-            estado
+            alimento.estado
         );
 
         return res.json({
             mensaje: 'Alimento actualizado correctamente'
         });
-
     } catch (error) {
         console.error('Error al actualizar alimento:', error);
 
@@ -356,7 +358,6 @@ const eliminar = async (req, res) => {
         return res.json({
             mensaje: 'Alimento eliminado correctamente'
         });
-
     } catch (error) {
         console.error('Error al eliminar alimento:', error);
 
