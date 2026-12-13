@@ -1,0 +1,150 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f7f3;
+    color: #26372d;
+    font-family: Arial, sans-serif;
+}
+
+.admin-sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #214d39;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 16px;
+}
+
+.admin-brand {
+    padding: 5px 12px 30px;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.admin-brand h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+}
+
+.admin-brand span {
+    color: #c7d9ce;
+    font-size: 12px;
+}
+
+.admin-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 25px;
+}
+
+.admin-link {
+    color: #e5eee8;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.admin-link:hover,
+.admin-link.active {
+    background: #367454;
+    color: white;
+}
+
+.admin-sidebar-footer {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.admin-sidebar-footer button {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 7px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.admin-sidebar-footer button:hover {
+    background: #367454;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-header {
+    min-height: 90px;
+    background: white;
+    border-bottom: 1px solid #e5eae5;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.admin-header h3 {
+    margin: 0 0 6px;
+    font-size: 19px;
+}
+
+.admin-header p {
+    margin: 0;
+    color: #77847b;
+    font-size: 13px;
+}
+
+.admin-user {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: right;
+}
+
+.admin-user strong {
+    font-size: 14px;
+}
+
+.admin-user span {
+    color: #6b806f;
+    font-size: 12px;
+}
+
+.admin-content {
+    padding: 30px;
+}
+
+@media (max-width: 750px) {
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .admin-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-user {
+        text-align: left;
+    }
+}
