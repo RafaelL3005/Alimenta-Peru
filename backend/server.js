@@ -4,11 +4,12 @@ const cors = require('cors');
 require('dotenv').config();
 
 const pool = require('./config/database');
+
 const authRoutes = require('./routes/authRoutes');
+const usuariosRoutes = require('./routes/usuariosRoutes');
 
 const app = express();
 
-// Middlewares generales
 app.use(cors());
 app.use(express.json());
 
@@ -21,7 +22,7 @@ app.get('/', (req, res) => {
     });
 });
 
-// Verificar servidor y base de datos
+// Verificar conexión con MySQL
 app.get('/api/health', async (req, res) => {
     try {
         await pool.query('SELECT 1');
@@ -30,7 +31,6 @@ app.get('/api/health', async (req, res) => {
             servidor: 'Conectado',
             base_datos: 'Conectada'
         });
-
     } catch (error) {
         console.error('Error de conexión:', error.message);
 
@@ -43,18 +43,20 @@ app.get('/api/health', async (req, res) => {
 // Rutas de autenticación
 app.use('/api/auth', authRoutes);
 
-// Ruta para direcciones inexistentes
+// Rutas de usuarios
+app.use('/api/usuarios', usuariosRoutes);
+
+// Ruta no encontrada
 app.use((req, res) => {
     res.status(404).json({
         mensaje: 'Ruta no encontrada'
     });
 });
 
-// Iniciar servidor
 const PORT = process.env.PORT || 3000;
 
 if (!process.env.JWT_SECRET) {
-    console.error('Falta configurar JWT_SECRET en el archivo .env');
+    console.error('Falta configurar JWT_SECRET');
     process.exit(1);
 }
 

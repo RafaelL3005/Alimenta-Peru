@@ -15,7 +15,8 @@ const buscarPorCorreo = async (correo) => {
 const buscarPorId = async (id) => {
     const [rows] = await pool.query(
         `SELECT id, nombre, correo, rol, estado, fecha_registro
-         FROM usuarios WHERE id = ?`,
+         FROM usuarios
+         WHERE id = ?`,
         [id]
     );
 
@@ -44,9 +45,43 @@ const listar = async () => {
     return rows;
 };
 
+// Actualizar usuario
+const actualizar = async (id, nombre, correo, rol, estado, password) => {
+    let sql = `
+        UPDATE usuarios
+        SET nombre = ?, correo = ?, rol = ?, estado = ?
+    `;
+
+    const valores = [nombre, correo, rol, estado];
+
+    if (password) {
+        sql += ', password = ?';
+        valores.push(password);
+    }
+
+    sql += ' WHERE id = ?';
+    valores.push(id);
+
+    const [resultado] = await pool.query(sql, valores);
+
+    return resultado.affectedRows;
+};
+
+// Eliminar usuario
+const eliminar = async (id) => {
+    const [resultado] = await pool.query(
+        'DELETE FROM usuarios WHERE id = ?',
+        [id]
+    );
+
+    return resultado.affectedRows;
+};
+
 module.exports = {
     buscarPorCorreo,
     buscarPorId,
     registrar,
-    listar
+    listar,
+    actualizar,
+    eliminar
 };
