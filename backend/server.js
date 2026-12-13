@@ -8,6 +8,8 @@ const pool = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const usuariosRoutes = require('./routes/usuariosRoutes');
 const donanteRoutes = require('./routes/donanteRoutes');
+const organizacionRoutes = require('./routes/organizacionRoutes');
+const alimentoRoutes = require('./routes/alimentoRoutes');
 
 const app = express();
 
@@ -51,6 +53,12 @@ app.use('/api/usuarios', usuariosRoutes);
 // Rutas de donantes
 app.use('/api/donantes', donanteRoutes);
 
+// Rutas de organizaciones
+app.use('/api/organizaciones', organizacionRoutes);
+
+// Rutas de alimentos
+app.use('/api/alimentos', alimentoRoutes);
+
 // Ruta no encontrada
 app.use((req, res) => {
     res.status(404).json({
@@ -65,6 +73,7 @@ if (!process.env.JWT_SECRET) {
     process.exit(1);
 }
 
+// Iniciar servidor
 app.listen(PORT, () => {
     console.log('=================================');
     console.log('       ALIMENTA PERÚ API');
