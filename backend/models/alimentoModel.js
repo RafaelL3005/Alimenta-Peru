@@ -26,6 +26,33 @@ const listar = async () => {
     return rows;
 };
 
+// LISTAR ALIMENTOS DISPONIBLES PARA ORGANIZACIONES
+const listarDisponibles = async () => {
+    const [rows] = await pool.query(`
+        SELECT
+            a.id,
+            a.nombre,
+            a.descripcion,
+            a.categoria,
+            a.cantidad,
+            a.unidad,
+            a.fecha_vencimiento,
+            a.condicion_almacenamiento,
+            a.estado,
+            u.nombre AS nombre_donante
+        FROM alimentos a
+        INNER JOIN donantes d ON a.donante_id = d.id
+        INNER JOIN usuarios u ON d.usuario_id = u.id
+        WHERE a.estado = 'disponible'
+          AND (a.fecha_vencimiento IS NULL
+               OR a.fecha_vencimiento >= CURDATE())
+          AND a.cantidad > 0
+        ORDER BY a.fecha_vencimiento ASC, a.id DESC
+    `);
+
+    return rows;
+};
+
 // BUSCAR ALIMENTO POR ID (ADMINISTRADOR)
 const buscarPorId = async (id) => {
     const [rows] = await pool.query(`
@@ -51,10 +78,37 @@ const buscarPorId = async (id) => {
     return rows[0];
 };
 
+// BUSCAR ALIMENTO DISPONIBLE POR ID (ORGANIZACIÓN)
+const buscarDisponiblePorId = async (id) => {
+    const [rows] = await pool.query(`
+        SELECT
+            a.id,
+            a.nombre,
+            a.descripcion,
+            a.categoria,
+            a.cantidad,
+            a.unidad,
+            a.fecha_vencimiento,
+            a.condicion_almacenamiento,
+            a.estado,
+            u.nombre AS nombre_donante
+        FROM alimentos a
+        INNER JOIN donantes d ON a.donante_id = d.id
+        INNER JOIN usuarios u ON d.usuario_id = u.id
+        WHERE a.id = ?
+          AND a.estado = 'disponible'
+          AND (a.fecha_vencimiento IS NULL
+               OR a.fecha_vencimiento >= CURDATE())
+          AND a.cantidad > 0
+    `, [id]);
+
+    return rows[0];
+};
+
 // BUSCAR DONANTE
 const buscarDonante = async (donanteId) => {
     const [rows] = await pool.query(
-        `SELECT id FROM donantes WHERE id = ?`,
+        'SELECT id FROM donantes WHERE id = ?',
         [donanteId]
     );
 
@@ -123,7 +177,7 @@ const buscarPorIdDonante = async (id, usuarioId) => {
         FROM alimentos a
         INNER JOIN donantes d ON a.donante_id = d.id
         WHERE a.id = ?
-        AND d.usuario_id = ?
+          AND d.usuario_id = ?
     `, [id, usuarioId]);
 
     return rows[0];
@@ -229,8 +283,8 @@ const actualizarPorDonante = async (
              a.fecha_vencimiento = ?,
              a.condicion_almacenamiento = ?
          WHERE a.id = ?
-         AND d.usuario_id = ?
-         AND a.estado = 'disponible'`,
+           AND d.usuario_id = ?
+           AND a.estado = 'disponible'`,
         [
             nombre,
             descripcion || null,
@@ -258,7 +312,9 @@ const eliminar = async (id) => {
 
 module.exports = {
     listar,
+    listarDisponibles,
     buscarPorId,
+    buscarDisponiblePorId,
     buscarDonante,
     buscarDonantePorUsuario,
     listarPorDonante,

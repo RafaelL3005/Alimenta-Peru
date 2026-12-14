@@ -9,15 +9,41 @@ const {
     verificarRol
 } = require('../middlewares/authMiddleware');
 
-// Proteger todas las rutas
+// Todas las rutas requieren autenticación
 router.use(verificarToken);
-router.use(verificarRol('administrador'));
 
-// CRUD de alimentos
-router.get('/', alimentoController.listar);
-router.get('/:id', alimentoController.obtener);
-router.post('/', alimentoController.registrar);
-router.put('/:id', alimentoController.actualizar);
-router.delete('/:id', alimentoController.eliminar);
+// CONSULTAR ALIMENTOS
+// Administrador: puede consultar todos.
+router.get(
+    '/',
+    verificarRol('administrador', 'organizacion'),
+    alimentoController.listar
+);
+
+router.get(
+    '/:id',
+    verificarRol('administrador', 'organizacion'),
+    alimentoController.obtener
+);
+
+// REGISTRAR, ACTUALIZAR Y ELIMINAR
+// Exclusivo del administrador
+router.post(
+    '/',
+    verificarRol('administrador'),
+    alimentoController.registrar
+);
+
+router.put(
+    '/:id',
+    verificarRol('administrador'),
+    alimentoController.actualizar
+);
+
+router.delete(
+    '/:id',
+    verificarRol('administrador'),
+    alimentoController.eliminar
+);
 
 module.exports = router;

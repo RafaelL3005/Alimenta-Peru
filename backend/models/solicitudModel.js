@@ -1,7 +1,7 @@
 
 const pool = require('../config/database');
 
-// LISTAR SOLICITUDES
+// LISTAR TODAS LAS SOLICITUDES (ADMINISTRADOR)
 const listar = async () => {
     const [rows] = await pool.query(`
         SELECT
@@ -22,12 +22,40 @@ const listar = async () => {
                 WHERE e.solicitud_id = s.id
             ), 0) AS cantidad_entregada
         FROM solicitudes s
-        INNER JOIN organizaciones o
-            ON s.organizacion_id = o.id
-        INNER JOIN alimentos a
-            ON s.alimento_id = a.id
+        INNER JOIN organizaciones o ON s.organizacion_id = o.id
+        INNER JOIN alimentos a ON s.alimento_id = a.id
         ORDER BY s.id DESC
     `);
+
+    return rows;
+};
+
+// LISTAR SOLICITUDES DE UNA ORGANIZACIÓN
+const listarPorOrganizacion = async (organizacionId) => {
+    const [rows] = await pool.query(`
+        SELECT
+            s.id,
+            s.organizacion_id,
+            o.nombre_organizacion,
+            s.alimento_id,
+            a.nombre AS nombre_alimento,
+            a.categoria,
+            s.cantidad_solicitada,
+            a.unidad,
+            s.observacion,
+            s.estado,
+            s.fecha_solicitud,
+            COALESCE((
+                SELECT SUM(e.cantidad_entregada)
+                FROM entregas e
+                WHERE e.solicitud_id = s.id
+            ), 0) AS cantidad_entregada
+        FROM solicitudes s
+        INNER JOIN organizaciones o ON s.organizacion_id = o.id
+        INNER JOIN alimentos a ON s.alimento_id = a.id
+        WHERE s.organizacion_id = ?
+        ORDER BY s.id DESC
+    `, [organizacionId]);
 
     return rows;
 };
@@ -53,12 +81,40 @@ const buscarPorId = async (id) => {
                 WHERE e.solicitud_id = s.id
             ), 0) AS cantidad_entregada
         FROM solicitudes s
-        INNER JOIN organizaciones o
-            ON s.organizacion_id = o.id
-        INNER JOIN alimentos a
-            ON s.alimento_id = a.id
+        INNER JOIN organizaciones o ON s.organizacion_id = o.id
+        INNER JOIN alimentos a ON s.alimento_id = a.id
         WHERE s.id = ?
     `, [id]);
+
+    return rows[0];
+};
+
+// BUSCAR SOLICITUD POR ID Y ORGANIZACIÓN
+const buscarPorIdOrganizacion = async (id, organizacionId) => {
+    const [rows] = await pool.query(`
+        SELECT
+            s.id,
+            s.organizacion_id,
+            o.nombre_organizacion,
+            s.alimento_id,
+            a.nombre AS nombre_alimento,
+            a.categoria,
+            s.cantidad_solicitada,
+            a.unidad,
+            s.observacion,
+            s.estado,
+            s.fecha_solicitud,
+            COALESCE((
+                SELECT SUM(e.cantidad_entregada)
+                FROM entregas e
+                WHERE e.solicitud_id = s.id
+            ), 0) AS cantidad_entregada
+        FROM solicitudes s
+        INNER JOIN organizaciones o ON s.organizacion_id = o.id
+        INNER JOIN alimentos a ON s.alimento_id = a.id
+        WHERE s.id = ?
+          AND s.organizacion_id = ?
+    `, [id, organizacionId]);
 
     return rows[0];
 };
@@ -158,7 +214,9 @@ const eliminar = async (id) => {
 
 module.exports = {
     listar,
+    listarPorOrganizacion,
     buscarPorId,
+    buscarPorIdOrganizacion,
     obtenerCantidadReservada,
     registrar,
     actualizar,

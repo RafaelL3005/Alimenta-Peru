@@ -12,13 +12,37 @@ const {
 // Todas las rutas requieren autenticación
 router.use(verificarToken);
 
-// Por ahora, solo el administrador puede gestionar solicitudes
-router.use(verificarRol('administrador'));
+// Consultar solicitudes: administrador y organización
+router.get(
+    '/',
+    verificarRol('administrador', 'organizacion'),
+    solicitudController.listar
+);
 
-router.get('/', solicitudController.listar);
-router.get('/:id', solicitudController.obtener);
-router.post('/', solicitudController.registrar);
-router.put('/:id', solicitudController.actualizar);
-router.delete('/:id', solicitudController.eliminar);
+router.get(
+    '/:id',
+    verificarRol('administrador', 'organizacion'),
+    solicitudController.obtener
+);
+
+// Registrar solicitudes: administrador y organización
+router.post(
+    '/',
+    verificarRol('administrador', 'organizacion'),
+    solicitudController.registrar
+);
+
+// Actualizar y eliminar: por ahora, solo administrador
+router.put(
+    '/:id',
+    verificarRol('administrador'),
+    solicitudController.actualizar
+);
+
+router.delete(
+    '/:id',
+    verificarRol('administrador'),
+    solicitudController.eliminar
+);
 
 module.exports = router;

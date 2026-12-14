@@ -14,6 +14,7 @@
 .admin-sidebar {
     width: 250px;
     min-height: 100vh;
+    flex-shrink: 0;
     background: #214d39;
     color: white;
     display: flex;
@@ -124,6 +125,7 @@
     padding: 30px;
 }
 
+/* Adaptación para tablets y celulares */
 @media (max-width: 750px) {
     .admin-layout {
         flex-direction: column;
@@ -132,19 +134,88 @@
     .admin-sidebar {
         width: 100%;
         min-height: auto;
+        padding: 15px;
+    }
+
+    .admin-brand {
+        padding: 5px 5px 15px;
+    }
+
+    .admin-brand h2 {
+        font-size: 21px;
     }
 
     .admin-navigation {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin-top: 15px;
+        padding-bottom: 8px;
+        overflow-x: auto;
+    }
+
+    .admin-link {
+        flex: 0 0 auto;
+        padding: 10px 13px;
+        white-space: nowrap;
+    }
+
+    .admin-sidebar-footer {
+        margin-top: 8px;
+        padding-top: 5px;
+    }
+
+    .admin-sidebar-footer button {
+        width: auto;
+        padding: 9px 15px;
     }
 
     .admin-header {
+        min-height: auto;
+        padding: 18px;
         align-items: flex-start;
         flex-direction: column;
+        gap: 12px;
     }
 
     .admin-user {
         text-align: left;
+    }
+
+    .admin-content {
+        padding: 18px;
+    }
+}
+
+/* Adaptación para celulares pequeños */
+@media (max-width: 480px) {
+    .admin-sidebar {
+        padding: 12px;
+    }
+
+    .admin-brand h2 {
+        font-size: 19px;
+    }
+
+    .admin-navigation {
+        margin-top: 12px;
+    }
+
+    .admin-link {
+        font-size: 13px;
+        padding: 9px 11px;
+    }
+
+    .admin-header {
+        padding: 15px;
+    }
+
+    .admin-header h3 {
+        font-size: 18px;
+    }
+
+    .admin-content {
+        padding: 14px;
     }
 }

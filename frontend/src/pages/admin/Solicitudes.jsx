@@ -11,9 +11,11 @@ function Solicitudes() {
     const [busqueda, setBusqueda] = useState('');
     const [filtroEstado, setFiltroEstado] = useState('todos');
     const [cargando, setCargando] = useState(true);
+    const [procesando, setProcesando] = useState(null);
     const [mensaje, setMensaje] = useState('');
     const [error, setError] = useState('');
 
+    // CARGAR SOLICITUDES
     const cargarSolicitudes = async () => {
         try {
             setCargando(true);
@@ -36,33 +38,45 @@ function Solicitudes() {
         cargarSolicitudes();
     }, []);
 
+    // APROBAR O RECHAZAR SOLICITUD
     const cambiarEstado = async (solicitud, nuevoEstado) => {
         const confirmacion = window.confirm(
-            `¿Estás seguro de cambiar la solicitud N.º ${solicitud.id} a ${nuevoEstado}?`
+            `¿Estás seguro de ${nuevoEstado === 'aprobada' ? 'aprobar' : 'rechazar'} la solicitud N.º ${solicitud.id}?`
         );
 
         if (!confirmacion) return;
 
         try {
+            setProcesando(solicitud.id);
             setMensaje('');
             setError('');
 
             await actualizarSolicitud(solicitud.id, {
                 cantidad_solicitada: Number(solicitud.cantidad_solicitada),
+                observacion: solicitud.observacion || '',
                 estado: nuevoEstado
             });
 
-            setMensaje('Estado de la solicitud actualizado correctamente.');
+            setMensaje(
+                `La solicitud N.º ${solicitud.id} fue ${
+                    nuevoEstado === 'aprobada' ? 'aprobada' : 'rechazada'
+                } correctamente.`
+            );
+
             await cargarSolicitudes();
+
         } catch (err) {
             console.error(err);
             setError(
                 err.response?.data?.mensaje ||
                 'No se pudo actualizar la solicitud.'
             );
+        } finally {
+            setProcesando(null);
         }
     };
 
+    // FILTRAR SOLICITUDES
     const solicitudesFiltradas = solicitudes.filter((solicitud) => {
         const texto = busqueda.toLowerCase();
 
@@ -78,33 +92,55 @@ function Solicitudes() {
         return coincideBusqueda && coincideEstado;
     });
 
+    // COLORES DE ESTADOS
     const obtenerClaseEstado = (estado) => {
-        return `estado estado-${estado}`;
+        const clases = {
+            pendiente: 'estado estado-pendiente',
+            aprobada: 'estado estado-aprobada',
+            rechazada: 'estado estado-rechazada',
+            entregada: 'estado estado-entregada',
+            cancelada: 'estado estado-cancelada'
+        };
+
+        return clases[estado] || 'estado';
     };
 
+    // FORMATEAR FECHA
     const formatearFecha = (fecha) => {
         if (!fecha) return '-';
 
-        return new Date(fecha).toLocaleDateString('es-PE');
+        return new Date(fecha).toLocaleDateString('es-PE', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
     };
 
     return (
         <div className="solicitudes-page">
+
+            {/* ENCABEZADO */}
             <div className="solicitudes-header">
                 <div>
                     <h1>Solicitudes</h1>
-                    <p>Gestiona las solicitudes de alimentos de las organizaciones.</p>
+                    <p>
+                        Gestiona las solicitudes de alimentos de las organizaciones.
+                    </p>
                 </div>
 
                 <button
                     className="btn-actualizar"
                     onClick={cargarSolicitudes}
+                    disabled={cargando}
                 >
+                    <i className="bi bi-arrow-clockwise me-1"></i>
                     Actualizar
                 </button>
             </div>
 
+            {/* RESUMEN */}
             <div className="solicitudes-resumen">
+
                 <div className="solicitud-card">
                     <span>Total de solicitudes</span>
                     <strong>{solicitudes.length}</strong>
@@ -130,21 +166,27 @@ function Solicitudes() {
                         {solicitudes.filter(s => s.estado === 'entregada').length}
                     </strong>
                 </div>
+
             </div>
 
+            {/* MENSAJES */}
             {mensaje && (
                 <div className="solicitud-mensaje">
+                    <i className="bi bi-check-circle me-2"></i>
                     {mensaje}
                 </div>
             )}
 
             {error && (
                 <div className="solicitud-error">
+                    <i className="bi bi-exclamation-circle me-2"></i>
                     {error}
                 </div>
             )}
 
+            {/* FILTROS */}
             <div className="solicitudes-filtros">
+
                 <input
                     type="text"
                     placeholder="Buscar por organización, alimento o ID..."
@@ -163,10 +205,14 @@ function Solicitudes() {
                     <option value="entregada">Entregadas</option>
                     <option value="cancelada">Canceladas</option>
                 </select>
+
             </div>
 
+            {/* TABLA */}
             <div className="solicitudes-tabla-contenedor">
+
                 <table className="solicitudes-tabla">
+
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -181,6 +227,7 @@ function Solicitudes() {
                     </thead>
 
                     <tbody>
+
                         {cargando ? (
                             <tr>
                                 <td colSpan="8" className="tabla-vacia">
@@ -195,15 +242,24 @@ function Solicitudes() {
                             </tr>
                         ) : (
                             solicitudesFiltradas.map((solicitud) => (
+
                                 <tr key={solicitud.id}>
-                                    <td>#{solicitud.id}</td>
+
+                                    <td>
+                                        <strong>#{solicitud.id}</strong>
+                                    </td>
 
                                     <td>
                                         {solicitud.nombre_organizacion}
                                     </td>
 
                                     <td>
-                                        {solicitud.nombre_alimento}
+                                        <strong>
+                                            {solicitud.nombre_alimento}
+                                        </strong>
+                                        <small className="d-block text-muted">
+                                            {solicitud.categoria}
+                                        </small>
                                     </td>
 
                                     <td>
@@ -211,7 +267,7 @@ function Solicitudes() {
                                     </td>
 
                                     <td>
-                                        {solicitud.cantidad_entregada || 0} {solicitud.unidad}
+                                        {Number(solicitud.cantidad_entregada || 0)} {solicitud.unidad}
                                     </td>
 
                                     <td>
@@ -226,33 +282,57 @@ function Solicitudes() {
 
                                     <td>
                                         {solicitud.estado === 'pendiente' ? (
+
                                             <div className="solicitud-acciones">
+
                                                 <button
                                                     className="btn-aprobar"
                                                     onClick={() => cambiarEstado(solicitud, 'aprobada')}
+                                                    disabled={procesando !== null}
                                                 >
-                                                    Aprobar
+                                                    {procesando === solicitud.id ? (
+                                                        'Procesando...'
+                                                    ) : (
+                                                        <>
+                                                            <i className="bi bi-check-lg me-1"></i>
+                                                            Aprobar
+                                                        </>
+                                                    )}
                                                 </button>
 
                                                 <button
                                                     className="btn-rechazar"
                                                     onClick={() => cambiarEstado(solicitud, 'rechazada')}
+                                                    disabled={procesando !== null}
                                                 >
+                                                    <i className="bi bi-x-lg me-1"></i>
                                                     Rechazar
                                                 </button>
+
                                             </div>
+
                                         ) : (
                                             <span className="sin-acciones">
                                                 Sin acciones
                                             </span>
                                         )}
                                     </td>
+
                                 </tr>
+
                             ))
                         )}
+
                     </tbody>
+
                 </table>
+
             </div>
+
+            <div className="mt-3 text-muted">
+                Mostrando {solicitudesFiltradas.length} de {solicitudes.length} solicitudes.
+            </div>
+
         </div>
     );
 }

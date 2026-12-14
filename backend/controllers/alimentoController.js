@@ -97,12 +97,27 @@ const validarDonante = async (donanteId) => {
 // LISTAR ALIMENTOS
 const listar = async (req, res) => {
     try {
-        const alimentos = await Alimento.listar();
+        let alimentos;
+
+        if (req.usuario.rol === 'administrador') {
+            // El administrador consulta todo el inventario.
+            alimentos = await Alimento.listar();
+
+        } else if (req.usuario.rol === 'organizacion') {
+            // La organización consulta solamente alimentos disponibles.
+            alimentos = await Alimento.listarDisponibles();
+
+        } else {
+            return res.status(403).json({
+                mensaje: 'No tienes permisos para consultar los alimentos'
+            });
+        }
 
         return res.json({
             total: alimentos.length,
             alimentos
         });
+
     } catch (error) {
         console.error('Error al listar alimentos:', error);
 
@@ -123,15 +138,29 @@ const obtener = async (req, res) => {
             });
         }
 
-        const alimento = await Alimento.buscarPorId(id);
+        let alimento;
+
+        if (req.usuario.rol === 'administrador') {
+            alimento = await Alimento.buscarPorId(id);
+
+        } else if (req.usuario.rol === 'organizacion') {
+            // Solo puede consultar alimentos disponibles y no vencidos.
+            alimento = await Alimento.buscarDisponiblePorId(id);
+
+        } else {
+            return res.status(403).json({
+                mensaje: 'No tienes permisos para consultar este alimento'
+            });
+        }
 
         if (!alimento) {
             return res.status(404).json({
-                mensaje: 'Alimento no encontrado'
+                mensaje: 'Alimento no encontrado o no disponible'
             });
         }
 
         return res.json({ alimento });
+
     } catch (error) {
         console.error('Error al obtener alimento:', error);
 
@@ -223,6 +252,7 @@ const registrar = async (req, res) => {
                 fecha_vencimiento: fecha_vencimiento || null
             }
         });
+
     } catch (error) {
         console.error('Error al registrar alimento:', error);
 
@@ -262,7 +292,6 @@ const actualizar = async (req, res) => {
         }
 
         // La cantidad y el estado no se reciben desde la edición.
-        // Así se evita alterar el inventario mediante este endpoint.
         const donanteId = Number(donante_id);
 
         if (!await validarDonante(donanteId)) {
@@ -325,6 +354,7 @@ const actualizar = async (req, res) => {
         return res.json({
             mensaje: 'Alimento actualizado correctamente'
         });
+
     } catch (error) {
         console.error('Error al actualizar alimento:', error);
 
@@ -358,6 +388,7 @@ const eliminar = async (req, res) => {
         return res.json({
             mensaje: 'Alimento eliminado correctamente'
         });
+
     } catch (error) {
         console.error('Error al eliminar alimento:', error);
 

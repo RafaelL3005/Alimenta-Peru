@@ -17,9 +17,29 @@ const donantePortalRoutes = require('./routes/donantePortalRoutes');
 
 const app = express();
 
+// Verificar variables necesarias
+if (!process.env.JWT_SECRET) {
+    console.error('Falta configurar JWT_SECRET en el archivo .env');
+    process.exit(1);
+}
+
+// Configuración de CORS
+const origenesPermitidos = [
+    'http://localhost:5173'
+];
+
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin || origenesPermitidos.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error('Origen no permitido por CORS'));
+    }
+}));
+
 // Middlewares generales
-app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 
 // Ruta principal
 app.get('/', (req, res) => {
@@ -70,12 +90,35 @@ app.use((req, res) => {
     });
 });
 
-const PORT = process.env.PORT || 3000;
+// Manejo general de errores
+app.use((error, req, res, next) => {
+    console.error('Error del servidor:', error.message);
 
-if (!process.env.JWT_SECRET) {
-    console.error('Falta configurar JWT_SECRET');
-    process.exit(1);
-}
+    if (error.message === 'Origen no permitido por CORS') {
+        return res.status(403).json({
+            mensaje: 'Origen no autorizado'
+        });
+    }
+
+    if (error.type === 'entity.too.large') {
+        return res.status(413).json({
+            mensaje: 'El contenido enviado supera el límite permitido'
+        });
+    }
+
+    if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
+        return res.status(400).json({
+            mensaje: 'El formato JSON enviado no es válido'
+        });
+    }
+
+    res.status(500).json({
+        mensaje: 'Error interno del servidor'
+    });
+});
+
+// Puerto
+const PORT = process.env.PORT || 3000;
 
 // Iniciar servidor
 app.listen(PORT, () => {

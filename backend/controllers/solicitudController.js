@@ -3,7 +3,6 @@ const pool = require('../config/database');
 
 const solicitudModel = require('../models/solicitudModel');
 const organizacionModel = require('../models/organizacionModel');
-const alimentoModel = require('../models/alimentoModel');
 
 // ESTADOS PERMITIDOS
 const estadosPermitidos = [
@@ -17,12 +16,35 @@ const estadosPermitidos = [
 // LISTAR SOLICITUDES
 const listar = async (req, res) => {
     try {
-        const solicitudes = await solicitudModel.listar();
+        let solicitudes;
+
+        if (req.usuario.rol === 'administrador') {
+            solicitudes = await solicitudModel.listar();
+        } else if (req.usuario.rol === 'organizacion') {
+            const organizacion = await organizacionModel.buscarPorUsuario(
+                req.usuario.id
+            );
+
+            if (!organizacion) {
+                return res.status(404).json({
+                    mensaje: 'No se encontró el perfil de la organización'
+                });
+            }
+
+            solicitudes = await solicitudModel.listarPorOrganizacion(
+                organizacion.id
+            );
+        } else {
+            return res.status(403).json({
+                mensaje: 'No tienes permisos para consultar solicitudes'
+            });
+        }
 
         return res.json({
             total: solicitudes.length,
             solicitudes
         });
+
     } catch (error) {
         console.error('Error al listar solicitudes:', error);
 
@@ -43,7 +65,30 @@ const obtener = async (req, res) => {
             });
         }
 
-        const solicitud = await solicitudModel.buscarPorId(id);
+        let solicitud;
+
+        if (req.usuario.rol === 'administrador') {
+            solicitud = await solicitudModel.buscarPorId(id);
+        } else if (req.usuario.rol === 'organizacion') {
+            const organizacion = await organizacionModel.buscarPorUsuario(
+                req.usuario.id
+            );
+
+            if (!organizacion) {
+                return res.status(404).json({
+                    mensaje: 'No se encontró el perfil de la organización'
+                });
+            }
+
+            solicitud = await solicitudModel.buscarPorIdOrganizacion(
+                id,
+                organizacion.id
+            );
+        } else {
+            return res.status(403).json({
+                mensaje: 'No tienes permisos para consultar esta solicitud'
+            });
+        }
 
         if (!solicitud) {
             return res.status(404).json({
@@ -52,6 +97,7 @@ const obtener = async (req, res) => {
         }
 
         return res.json({ solicitud });
+
     } catch (error) {
         console.error('Error al obtener solicitud:', error);
 
@@ -73,13 +119,42 @@ const registrar = async (req, res) => {
             observacion
         } = req.body;
 
-        const organizacionId = Number(organizacion_id);
+        let organizacionId;
+
+        // La organización se identifica mediante el usuario autenticado.
+        // No se utiliza el ID enviado por el frontend.
+        if (req.usuario.rol === 'organizacion') {
+            const organizacion = await organizacionModel.buscarPorUsuario(
+                req.usuario.id
+            );
+
+            if (!organizacion) {
+                return res.status(404).json({
+                    mensaje: 'No se encontró el perfil de la organización'
+                });
+            }
+
+            organizacionId = organizacion.id;
+
+        } else if (req.usuario.rol === 'administrador') {
+            organizacionId = Number(organizacion_id);
+
+            if (!Number.isInteger(organizacionId) || organizacionId <= 0) {
+                return res.status(400).json({
+                    mensaje: 'Selecciona una organización válida'
+                });
+            }
+
+        } else {
+            return res.status(403).json({
+                mensaje: 'No tienes permisos para registrar solicitudes'
+            });
+        }
+
         const alimentoId = Number(alimento_id);
         const cantidad = Number(cantidad_solicitada);
 
         if (
-            !Number.isInteger(organizacionId) ||
-            organizacionId <= 0 ||
             !Number.isInteger(alimentoId) ||
             alimentoId <= 0 ||
             cantidad_solicitada === undefined ||
@@ -89,7 +164,7 @@ const registrar = async (req, res) => {
             cantidad <= 0
         ) {
             return res.status(400).json({
-                mensaje: 'Verifica la organización, el alimento y la cantidad solicitada'
+                mensaje: 'Verifica el alimento y la cantidad solicitada'
             });
         }
 
@@ -103,8 +178,9 @@ const registrar = async (req, res) => {
             });
         }
 
-        const organizacion =
-            await organizacionModel.buscarPorId(organizacionId);
+        const organizacion = await organizacionModel.buscarPorId(
+            organizacionId
+        );
 
         if (!organizacion) {
             return res.status(404).json({
@@ -194,6 +270,7 @@ const registrar = async (req, res) => {
         return res.status(500).json({
             mensaje: 'Error al registrar la solicitud'
         });
+
     } finally {
         if (conexion) {
             conexion.release();
@@ -206,6 +283,13 @@ const actualizar = async (req, res) => {
     let conexion;
 
     try {
+        // Solo el administrador puede actualizar solicitudes.
+        if (req.usuario.rol !== 'administrador') {
+            return res.status(403).json({
+                mensaje: 'Solo el administrador puede actualizar solicitudes'
+            });
+        }
+
         const id = Number(req.params.id);
 
         const {
@@ -393,6 +477,7 @@ const actualizar = async (req, res) => {
         return res.status(500).json({
             mensaje: 'Error al actualizar la solicitud'
         });
+
     } finally {
         if (conexion) {
             conexion.release();
@@ -405,6 +490,13 @@ const eliminar = async (req, res) => {
     let conexion;
 
     try {
+        // Solo el administrador puede eliminar solicitudes.
+        if (req.usuario.rol !== 'administrador') {
+            return res.status(403).json({
+                mensaje: 'Solo el administrador puede eliminar solicitudes'
+            });
+        }
+
         const id = Number(req.params.id);
 
         if (!Number.isInteger(id) || id <= 0) {
@@ -466,6 +558,7 @@ const eliminar = async (req, res) => {
         return res.status(500).json({
             mensaje: 'Error al eliminar la solicitud'
         });
+
     } finally {
         if (conexion) {
             conexion.release();

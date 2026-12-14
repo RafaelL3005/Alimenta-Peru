@@ -10,10 +10,7 @@ const pool = mysql.createPool({
 
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0,
-
-    // Configuración para MySQL en entorno local
-    allowPublicKeyRetrieval: true
+    queueLimit: 0
 });
 
 module.exports = pool;
